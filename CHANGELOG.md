@@ -1,14 +1,16 @@
 # Historique des versions
 
-## Non publié
+## 1.3.0 — 2026-12-03 — Temps de jeu
 
 - Pluriels corrects (« 1 jeu » au lieu de « 1 jeux ») en français, anglais, espagnol, allemand, italien et portugais, via des fichiers `.stringsdict` ; le chinois et le japonais n'ont pas de pluriel.
 - Maintenance : configuration Dependabot corrigée (l'écosystème `github-actions` échouait faute de dossier `.github/workflows`) ; passage à `swift-tools-version` 6.0 (mode de langage Swift 6, concurrence vérifiée strictement).
 
+- Compteur plus fiable : un écart anormal entre deux mesures (Mac endormi application fermée) n'est plus compté comme du jeu et la session est signalée « au moins » ; un processus de jeu lancé par Ludothèque (émulateur) est bien suivi ; relancer un jeu déjà ouvert ne remet pas la session à zéro ; un fichier de sessions illisible est conservé en `.bak`.
 - Temps de jeu : « Dernière session » et « Temps mesuré » dans la fiche d'un jeu, deux nouveaux tris (« Dernière session », « Temps mesuré »). Une session continue d'être mesurée si Ludothèque est fermée puis rouverte pendant que le jeu tourne ; si le jeu s'est arrêté entre-temps, le temps observé est crédité et signalé « au moins ». La mise en veille du Mac n'est pas comptée. Quand un jeu n'est pas mesurable (non installé, streaming, lancé hors de Ludothèque), la fiche l'indique au lieu d'afficher une valeur fausse.
 
 ### English
 
+- More reliable counter: an abnormal gap between two samples (Mac asleep with the app closed) is no longer counted as play time and the session is flagged "at least"; game processes started by Ludothèque (emulators) are tracked properly; relaunching an already open game no longer resets its session; an unreadable sessions file is kept as `.bak`.
 - Playtime: "Last session" and "Measured time" in the game sheet, two new sort orders ("Last session", "Measured time"). A session keeps being timed if Ludothèque is quit and reopened while the game runs; if the game ended meanwhile, the time seen is credited and flagged "at least". Time the Mac spends asleep is not counted. When a game cannot be timed (not installed, streamed, launched outside Ludothèque) the sheet says so instead of showing a wrong value.
 - Correct plurals ("1 game" instead of "1 games") in French, English, Spanish, German, Italian and Portuguese through `.stringsdict` files; Chinese and Japanese have no plural forms.
 - Maintenance: fixed the Dependabot configuration (the `github-actions` ecosystem failed because there is no `.github/workflows` folder); moved to `swift-tools-version` 6.0 (Swift 6 language mode, strict concurrency checking).
