@@ -7,7 +7,7 @@ import Security
 enum Keychain {
     static let service = (Bundle.main.bundleIdentifier ?? "Ludotheque") + ".credentials"
     // Keychain lookups are slow: keep what we read in memory.
-    private static var cache: [String: String?] = [:]
+    nonisolated(unsafe) private static var cache: [String: String?] = [:]  // guarded by `lock`
     private static let lock = NSLock()
 
     static func get(_ account: String) -> String? {
@@ -104,16 +104,16 @@ enum HTTP {
 
 // MARK: - Integration catalogue
 
-struct IntegrationField {
+struct IntegrationField: Sendable {
     let key: String
     let label: String
     var placeholder = ""
     var secret = true
-    var prefill: (() -> String?)? = nil
+    var prefill: (@Sendable () -> String?)? = nil
     var file = false           // pick a file or folder instead of typing
 }
 
-struct Integration {
+struct Integration: Sendable {
     let platform: Platform
     let summary: String
     let steps: [String]
@@ -121,7 +121,7 @@ struct Integration {
     let fields: [IntegrationField]
     /// Keys whose presence means "connected" (any of them).
     let connectedKeys: [String]
-    let sync: (Creds) async throws -> [Game]
+    let sync: @Sendable (Creds) async throws -> [Game]
 
     var isConnected: Bool {
         let c = Creds(platform)

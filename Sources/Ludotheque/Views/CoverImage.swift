@@ -9,7 +9,7 @@ import CryptoKit
 /// Shared, thread-safe memory cache: views read it synchronously, the actor fills it.
 /// Bounded by decoded size (≈ 0.5 Mo per cover): 128 Mo ≈ 250 covers, several screens of grid.
 /// Older covers are evicted and decoded again from the disk cache (off the main thread) if needed.
-let coverMemory: NSCache<NSString, NSImage> = {
+nonisolated(unsafe) let coverMemory: NSCache<NSString, NSImage> = {
     let c = NSCache<NSString, NSImage>()
     c.totalCostLimit = 128 * 1_048_576
     c.countLimit = 600

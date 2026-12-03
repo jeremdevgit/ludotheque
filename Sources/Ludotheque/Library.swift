@@ -568,22 +568,28 @@ final class Library {
 
     nonisolated static func scanAll() -> [String: Game] {
         // Independent sources in parallel.
-        var steam: (games: [Game], info: [UInt32: SteamAppInfo]) = ([], [:])
-        var parts = [[Game]](repeating: [], count: 8)
-        var epicCatalog = [String: EpicScanner.CatalogEntry]()
-        let lock = NSLock()
+        final class Gathered: @unchecked Sendable {   // every field is written under `lock`
+            var steam: (games: [Game], info: [UInt32: SteamAppInfo]) = ([], [:])
+            var parts = [[Game]](repeating: [], count: 8)
+            var epicCatalog = [String: EpicScanner.CatalogEntry]()
+            let lock = NSLock()
+        }
+        let got = Gathered()
         DispatchQueue.concurrentPerform(iterations: 8) { i in
             switch i {
-            case 0: let s = SteamScanner.scan(); lock.withLock { steam = s }
-            case 1: let c = EpicScanner.catalog(); lock.withLock { epicCatalog = c }
-            case 2: let g = EpicScanner.installed(); lock.withLock { parts[0] = g }
-            case 3: let g = HeroicScanner.scan(); lock.withLock { parts[1] = g }
-            case 4: let g = ItchScanner.scan(); lock.withLock { parts[2] = g }
-            case 5: let g = ApiStore.loadAll(); lock.withLock { parts[5] = g }
-            case 6: let g = Emulation.scan(); lock.withLock { parts[7] = g }
-            default: let g = AppScanner.scan(); lock.withLock { parts[3] = g }
+            case 0: let s = SteamScanner.scan(); got.lock.withLock { got.steam = s }
+            case 1: let c = EpicScanner.catalog(); got.lock.withLock { got.epicCatalog = c }
+            case 2: let g = EpicScanner.installed(); got.lock.withLock { got.parts[0] = g }
+            case 3: let g = HeroicScanner.scan(); got.lock.withLock { got.parts[1] = g }
+            case 4: let g = ItchScanner.scan(); got.lock.withLock { got.parts[2] = g }
+            case 5: let g = ApiStore.loadAll(); got.lock.withLock { got.parts[5] = g }
+            case 6: let g = Emulation.scan(); got.lock.withLock { got.parts[7] = g }
+            default: let g = AppScanner.scan(); got.lock.withLock { got.parts[3] = g }
             }
         }
+        var parts = got.parts
+        let steam = got.steam
+        let epicCatalog = got.epicCatalog
         parts[4] = GalaxyScanner.scan(steamInfo: steam.info) // needs Steam names
         parts[6] = ManualStore.load().map { $0.game() }
 

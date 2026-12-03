@@ -249,7 +249,7 @@ enum GPUIndex {
 
     /// Parsed lines (regex-heavy): verdicts are computed for every game at every redraw of the
     /// Performances and Statistiques pages. NSCache is thread-safe.
-    private static let lineCache = NSCache<NSString, NSNumber>()
+    nonisolated(unsafe) private static let lineCache = NSCache<NSString, NSNumber>()
 
     /// Index for a requirements line listing alternatives ("GTX 970 / RX 480"): average of the matches,
     /// falling back on the amount of VRAM.
