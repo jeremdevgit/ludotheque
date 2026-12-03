@@ -34,6 +34,7 @@ final class TileFlag { var on = false }
 enum SortOrder: String, CaseIterable, Identifiable, Codable {
     case title = "Nom", recent = "Dernière partie", playtime = "Temps de jeu", rating = "Ma note"
     case status = "Statut", platform = "Plateforme", added = "Ajout"
+    case lastSession = "Dernière session", measured = "Temps mesuré"
     var id: String { rawValue }
 }
 
@@ -159,7 +160,7 @@ final class Library {
         if let raw = UserDefaults.standard.string(forKey: "debugScope"),
            let sc = try? JSONDecoder().decode(Scope.self, from: Data("\"\(raw)\"".utf8)) { scope = sc }
         #endif
-        sessions = PlaySessions { [weak self] key, minutes in self?.addPlaytime(key, minutes) }
+        sessions = PlaySessions { [weak self] key, minutes, start, partial in self?.addPlaytime(key, minutes, start: start, partial: partial) }
         libraryScope = scope.isLibrary      // observers don't run during init
         Benchmark.startIfRequested(self)
         // Full refresh at launch, then every 6 hours while the app stays open.
@@ -211,16 +212,26 @@ final class Library {
         return c
     }
 
+    var trackingEnabled: Bool { UserDefaults.standard.object(forKey: "trackPlaytime") as? Bool ?? true }
+
+    /// Whether Ludothèque can time this game: exact (we start it), estimated (a launcher starts it) or not at all.
+    func measurability(_ g: GameGroup) -> PlaySessionMath.Measurability {
+        guard trackingEnabled else { return .none }
+        return PlaySessionMath.best(g.games.map {
+            PlaySessionMath.measurability(launchTarget: $0.launchURL, installed: $0.launchKind == .installed)
+        })
+    }
+
     func playtime(_ g: GameGroup) -> Int { g.playtime + (user[g.key]?.trackedMinutes ?? 0) }
     func lastPlayed(_ g: GameGroup) -> Date? { [g.lastPlayed, user[g.key]?.lastLaunched].compactMap { $0 }.max() }
     func statusOf(_ g: GameGroup) -> Completion { user[g.key]?.status ?? .none }
 
     var allTags: [String] { Array(Set(user.values.flatMap { $0.tags ?? [] })).sorted() }
 
-    private func addPlaytime(_ key: String, _ minutes: Int) {
+    private func addPlaytime(_ key: String, _ minutes: Int, start: Date, partial: Bool) {
         guard key != "__untracked__" else { return }
         let title = groups.first { $0.key == key }.map(title) ?? key
-        SessionLog.shared.add(key: key, title: title, minutes: minutes)
+        SessionLog.shared.add(key: key, title: title, minutes: minutes, start: start, partial: partial)
         update(key) {
             $0.trackedMinutes = ($0.trackedMinutes ?? 0) + minutes
             if $0.status == nil || $0.status == Completion.none || $0.status == .planned { $0.status = .playing }
@@ -338,6 +349,10 @@ final class Library {
         case .status: return by({ self.statusOf($0).rank }, descending: false)
         case .platform: return by({ $0.primary.platform.name }, descending: false)
         case .added: return by({ self.user[$0.key]?.added ?? .distantPast }, descending: true)
+        case .lastSession:   // only sessions timed by Ludothèque; games never timed go last
+            let lastStart = SessionLog.shared.lastStarts()
+            return by({ lastStart[$0.key] ?? .distantPast }, descending: true)
+        case .measured: return by({ self.user[$0.key]?.trackedMinutes ?? 0 }, descending: true)
         }
     }
 
@@ -480,6 +495,7 @@ final class Library {
         var merged = await Task.detached(priority: .utility) { Self.scanAll() }.value
         merged = await GamesDB.shared.applyCached(merged)
         await publish(merged, replace: replace)
+        sessions.recoverPrevious()   // once the titles are known
 
         // Resolve names / covers for ids we couldn't identify locally.
         let pending = merged.values.filter { !$0.hasTitle || $0.coverURL == nil }

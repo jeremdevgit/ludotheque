@@ -5,8 +5,11 @@
 - Pluriels corrects (« 1 jeu » au lieu de « 1 jeux ») en français, anglais, espagnol, allemand, italien et portugais, via des fichiers `.stringsdict` ; le chinois et le japonais n'ont pas de pluriel.
 - Maintenance : configuration Dependabot corrigée (l'écosystème `github-actions` échouait faute de dossier `.github/workflows`) ; passage à `swift-tools-version` 6.0 (mode de langage Swift 6, concurrence vérifiée strictement).
 
+- Temps de jeu : « Dernière session » et « Temps mesuré » dans la fiche d'un jeu, deux nouveaux tris (« Dernière session », « Temps mesuré »). Une session continue d'être mesurée si Ludothèque est fermée puis rouverte pendant que le jeu tourne ; si le jeu s'est arrêté entre-temps, le temps observé est crédité et signalé « au moins ». La mise en veille du Mac n'est pas comptée. Quand un jeu n'est pas mesurable (non installé, streaming, lancé hors de Ludothèque), la fiche l'indique au lieu d'afficher une valeur fausse.
+
 ### English
 
+- Playtime: "Last session" and "Measured time" in the game sheet, two new sort orders ("Last session", "Measured time"). A session keeps being timed if Ludothèque is quit and reopened while the game runs; if the game ended meanwhile, the time seen is credited and flagged "at least". Time the Mac spends asleep is not counted. When a game cannot be timed (not installed, streamed, launched outside Ludothèque) the sheet says so instead of showing a wrong value.
 - Correct plurals ("1 game" instead of "1 games") in French, English, Spanish, German, Italian and Portuguese through `.stringsdict` files; Chinese and Japanese have no plural forms.
 - Maintenance: fixed the Dependabot configuration (the `github-actions` ecosystem failed because there is no `.github/workflows` folder); moved to `swift-tools-version` 6.0 (Swift 6 language mode, strict concurrency checking).
 

@@ -972,3 +972,12 @@
 "Évolution de la bibliothèque" = "Library growth";
 "à vérifier" = "to check";
 "≈ %@ restantes" = "≈ %@ remaining";
+"Temps mesuré" = "Measured time";
+"Dernière session" = "Last session";
+"Non mesurable (jeu non installé, en streaming, ou lancé hors de Ludothèque)" = "Not measurable (game not installed, streamed, or launched outside Ludothèque)";
+"Compteur désactivé dans les Options" = "Counter turned off in Options";
+"Aucune session mesurée" = "No session measured yet";
+"au moins %@ (Ludothèque était fermée à la fin)" = "at least %@ (Ludothèque was closed at the end)";
+"Mesure approximative : le jeu est repéré après son lancement par le lanceur." = "Approximate measure: the game is detected after the launcher starts it.";
+"Ce jeu n'est plus mesurable : seules les anciennes sessions sont comptées." = "This game can no longer be measured: only past sessions are counted.";
+"Ajout" = "Date added";
