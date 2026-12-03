@@ -273,7 +273,9 @@ struct GameDetailView: View {
             if how == .estimated {
                 row("", String(localized: "Mesure approximative : le jeu est repéré après son lancement par le lanceur."))
             } else if how == .none {
-                row("", String(localized: "Ce jeu n'est plus mesurable : seules les anciennes sessions sont comptées."))
+                row("", !lib.trackingEnabled
+                    ? String(localized: "Compteur désactivé dans les Options")
+                    : String(localized: "Ce jeu n'est plus mesurable : seules les anciennes sessions sont comptées."))
             }
         }
     }

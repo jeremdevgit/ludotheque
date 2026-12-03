@@ -15,13 +15,42 @@ final class PlaySessions {
     private var sleepStart: Date?
     private var heartbeat: Timer?
     private var recovered = false
-    private var previous = Store<[ActiveSession]>.load(PlaySessions.stateFile, [])   // kept on disk until recovered
+    private var previous = PlaySessions.loadState()   // kept on disk until recovered
     private static let ignored: Set<String> = Set(Launchers.bundleIds.values).union([
         Launchers.heroic, Launchers.geforceNow, "com.valvesoftware.steam.helper", "com.epicgames.UnrealEngine.CrashReportClient",
         "com.apple.Safari", "com.google.Chrome", "com.brave.Browser", "org.mozilla.firefox", "com.microsoft.edgemac",
         "company.thebrowser.Browser", "com.operasoftware.Opera", "com.hnc.Discord", "com.tinyspeck.slackmacgap",
         "ru.keepcoder.Telegram", "net.whatsapp.WhatsApp", "com.microsoft.teams2", "com.spotify.client",
     ])
+
+    /// Reads the saved sessions; an unreadable file is kept as .bak (not silently overwritten).
+    private static func loadState() -> [ActiveSession] {
+        let url = Paths.support.appendingPathComponent(stateFile)
+        guard let data = try? Data(contentsOf: url) else { return [] }
+        if let list = try? JSONDecoder().decode([ActiveSession].self, from: data) { return list }
+        let bak = url.appendingPathExtension("bak")
+        try? FileManager.default.removeItem(at: bak)
+        do { try FileManager.default.moveItem(at: url, to: bak) } catch { NSLog("Ludotheque: cannot move unreadable %@: %@", stateFile, "\(error)") }
+        NSLog("Ludotheque: %@ was unreadable, kept as %@", stateFile, bak.lastPathComponent)
+        return []
+    }
+
+    /// Is the process alive? (`NSRunningApplication` knows nothing about processes started with `Process()`.)
+    private static func isAlive(_ pid: pid_t) -> Bool {
+        guard pid > 0 else { return false }
+        return kill(pid, 0) == 0 || errno == EPERM
+    }
+
+    /// Process start time from the kernel (tells a reused pid from the real game).
+    private static func startTime(_ pid: pid_t) -> Date? {
+        var info = kinfo_proc()
+        var size = MemoryLayout<kinfo_proc>.stride
+        var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, pid]
+        guard sysctl(&mib, 4, &info, &size, nil, 0) == 0, size > 0 else { return nil }
+        let t = info.kp_proc.p_un.__p_starttime
+        guard t.tv_sec > 0 else { return nil }
+        return Date(timeIntervalSince1970: TimeInterval(t.tv_sec) + TimeInterval(t.tv_usec) / 1_000_000)
+    }
 
     init(onSession: @escaping (_ key: String, _ minutes: Int, _ start: Date, _ partial: Bool) -> Void) {
         self.onSession = onSession
@@ -49,10 +78,12 @@ final class PlaySessions {
         let saved = previous
         previous = []
         for s in saved {
-            let running = NSRunningApplication(processIdentifier: s.pid)
-            let alive = running.map { !$0.isTerminated } ?? false
-            switch PlaySessionMath.recover(s, stillRunning: alive, runningLaunch: running?.launchDate) {
-            case .resume: active[s.pid] = s
+            let alive = Self.isAlive(s.pid)
+            switch PlaySessionMath.recover(s, stillRunning: alive, runningLaunch: alive ? Self.startTime(s.pid) : nil) {
+            case .resume:
+                var r = s
+                PlaySessionMath.absorbGap(&r, now: Date())   // Mac asleep / app closed meanwhile: not play time
+                active[s.pid] = r
             case .finished(let minutes): onSession(s.key, minutes, s.start, true)
             case .discard: break
             }
@@ -71,11 +102,12 @@ final class PlaySessions {
     }
 
     private func beat() {
-        guard sleepStart == nil else { return }
         let now = Date()
+        let missedWake = sleepStart != nil   // didWake never came: do not count anything as sleep
+        sleepStart = nil
         for pid in Array(active.keys) {
             // A missed termination notification must not keep a session open forever.
-            if let app = NSRunningApplication(processIdentifier: pid), !app.isTerminated { active[pid]?.lastSeen = now }
+            if Self.isAlive(pid) { PlaySessionMath.beat(&active[pid]!, now: now, missedWake: missedWake) }
             else { finish(pid) }
         }
         persist()
@@ -90,9 +122,8 @@ final class PlaySessions {
     private func didWake() {
         guard let at = sleepStart else { return }
         sleepStart = nil
-        let nap = Date().timeIntervalSince(at)
-        guard nap > 0 else { return }
-        for pid in active.keys { active[pid]?.slept += nap; active[pid]?.lastSeen = Date() }
+        let now = Date()
+        for pid in active.keys { PlaySessionMath.didWake(&active[pid]!, sleptSince: at, now: now) }
         persist()
     }
 
@@ -103,7 +134,10 @@ final class PlaySessions {
     func track(_ key: String, pid: pid_t) {
         pending = nil
         let now = Date()
-        active[pid] = ActiveSession(key: key, pid: pid, processLaunch: NSRunningApplication(processIdentifier: pid)?.launchDate, start: now, lastSeen: now)
+        let launch = Self.startTime(pid)
+        // Launching a game that is already open must not overwrite its running session.
+        if let old = active[pid], PlaySessionMath.sameProcess(old.processLaunch, launch) { return }
+        active[pid] = ActiveSession(key: key, pid: pid, processLaunch: launch, start: now, lastSeen: now)
         persist()
     }
 
@@ -127,6 +161,6 @@ final class PlaySessions {
     private func finish(_ pid: pid_t) {
         guard let s = active.removeValue(forKey: pid) else { return }
         let minutes = PlaySessionMath.minutes(start: s.start, end: Date(), slept: s.slept)
-        if minutes >= PlaySessionMath.minimumMinutes { onSession(s.key, minutes, s.start, false) }
+        if minutes >= PlaySessionMath.minimumMinutes { onSession(s.key, minutes, s.start, s.partial ?? false) }
     }
 }

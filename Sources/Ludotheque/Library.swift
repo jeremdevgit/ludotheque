@@ -217,8 +217,9 @@ final class Library {
     /// Whether Ludothèque can time this game: exact (we start it), estimated (a launcher starts it) or not at all.
     func measurability(_ g: GameGroup) -> PlaySessionMath.Measurability {
         guard trackingEnabled else { return .none }
-        let p = g.primary
-        return PlaySessionMath.measurability(launchTarget: p.launchURL, installed: p.launchKind == .installed)
+        return PlaySessionMath.best(g.games.map {
+            PlaySessionMath.measurability(launchTarget: $0.launchURL, installed: $0.launchKind == .installed)
+        })
     }
 
     func playtime(_ g: GameGroup) -> Int { g.playtime + (user[g.key]?.trackedMinutes ?? 0) }

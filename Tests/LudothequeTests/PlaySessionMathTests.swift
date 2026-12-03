@@ -25,6 +25,38 @@ struct PlaySessionMathTests {
         s.processLaunch = nil
         s.lastSeen = at(7200)
         precondition(PlaySessionMath.recover(s, stillRunning: true, runningLaunch: at(5)) == .resume)   // identity unknown: trust the pid
+        // gaps: resume after a missed sleep / quit Mac, heartbeat
+        var g = ActiveSession(key: "k", pid: 1, processLaunch: nil, start: at(0), lastSeen: at(600))
+        PlaySessionMath.absorbGap(&g, now: at(660))                         // normal: one beat late
+        precondition(g.slept == 0 && g.partial != true && g.lastSeen == at(660))
+        PlaySessionMath.absorbGap(&g, now: at(660 + 3600))                  // Mac asleep with the app closed
+        precondition(g.slept == 3600 - PlaySessionMath.heartbeatSeconds && g.partial == true && g.lastSeen == at(4260))
+        precondition(PlaySessionMath.minutes(start: g.start, end: g.lastSeen, slept: g.slept) == 12)
+        var h = ActiveSession(key: "k", pid: 1, processLaunch: nil, start: at(0), lastSeen: at(100))
+        PlaySessionMath.absorbGap(&h, now: at(50))                          // clock went back: nothing added
+        precondition(h.slept == 0 && h.partial != true)
+        // sleep notifications
+        var w = ActiveSession(key: "k", pid: 1, processLaunch: nil, start: at(0), lastSeen: at(0))
+        PlaySessionMath.didWake(&w, sleptSince: at(100), now: at(1000))
+        precondition(w.slept == 900 && w.lastSeen == at(1000))
+        PlaySessionMath.didWake(&w, sleptSince: at(2000), now: at(1000))    // negative nap ignored
+        precondition(w.slept == 900)
+        // beat with a missed didWake: no sleep added, no partial
+        var b = ActiveSession(key: "k", pid: 1, processLaunch: nil, start: at(0), lastSeen: at(100))
+        PlaySessionMath.beat(&b, now: at(5000), missedWake: true)
+        precondition(b.slept == 0 && b.partial != true && b.lastSeen == at(5000))
+        PlaySessionMath.beat(&b, now: at(5060), missedWake: false)
+        precondition(b.slept == 0 && b.lastSeen == at(5060))
+        PlaySessionMath.beat(&b, now: at(9000), missedWake: false)
+        precondition(b.partial == true && b.slept > 0)
+        // same process identity
+        precondition(PlaySessionMath.sameProcess(at(1), at(2)))
+        precondition(!PlaySessionMath.sameProcess(at(1), at(9)))
+        precondition(PlaySessionMath.sameProcess(nil, at(9)))
+        // best measurability of a group
+        precondition(PlaySessionMath.best([.none, .estimated, .exact]) == .exact)
+        precondition(PlaySessionMath.best([.none, .estimated]) == .estimated)
+        precondition(PlaySessionMath.best([]) == .none)
         // codable round trip (state file)
         let data = try! JSONEncoder().encode([s])
         precondition(try! JSONDecoder().decode([ActiveSession].self, from: data) == [s])

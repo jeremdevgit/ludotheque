@@ -1,0 +1,29 @@
+# Vérifie la compilation (release) et lance les contrôles autonomes à chaque envoi sur main et chaque pull request.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compilation (release)
+        run: swift build -c release
+
+      - name: Contrôles autonomes (Tests/)
+        run: |
+          set -euo pipefail
+          S=Sources/Ludotheque
+          T=Tests/LudothequeTests
+          swiftc $S/PlaySessionMath.swift $T/PlaySessionMathTests.swift -o "$RUNNER_TEMP/play-session-math"
+          "$RUNNER_TEMP/play-session-math"
+          swiftc $S/GOGImageURL.swift $T/GOGImageURLTests.swift -o "$RUNNER_TEMP/gog-image-url"
+          "$RUNNER_TEMP/gog-image-url"

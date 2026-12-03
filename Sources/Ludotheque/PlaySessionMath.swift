@@ -5,13 +5,15 @@ import Foundation
 struct ActiveSession: Codable, Equatable {
     var key: String
     var pid: Int32
-    /// `NSRunningApplication.launchDate` of the process: tells a reused pid from the real game.
+    /// start time of the process (`kp_proc.p_starttime`): tells a reused pid from the real game.
     var processLaunch: Date?
     var start: Date
     /// Last time Ludothèque saw the game running (heartbeat).
     var lastSeen: Date
     /// Seconds the Mac slept during the session (not play time).
     var slept: TimeInterval = 0
+    /// The end (or a stretch) was not observed: the time is a lower bound.
+    var partial: Bool?
 }
 
 enum PlaySessionMath {
@@ -34,10 +36,48 @@ enum PlaySessionMath {
         case discard                     // nothing reliable to credit
     }
 
+    static let heartbeatSeconds: TimeInterval = 60
+    /// A gap between two sightings longer than this (about two beats) was not play time we saw.
+    static let maximumGap: TimeInterval = 2.5 * heartbeatSeconds
+
+    /// Same pid and (when both are known) same process start time.
+    static func sameProcess(_ a: Date?, _ b: Date?) -> Bool {
+        guard let a, let b else { return true }
+        return abs(a.timeIntervalSince(b)) <= 2
+    }
+
+    /// Updates `lastSeen`; a gap far above the heartbeat (missed sleep, app closed) goes to `slept` and flags the session partial.
+    static func absorbGap(_ s: inout ActiveSession, now: Date) {
+        let gap = now.timeIntervalSince(s.lastSeen)
+        if gap.isFinite, gap > maximumGap {
+            s.slept += gap - heartbeatSeconds
+            s.partial = true
+        }
+        if now > s.lastSeen { s.lastSeen = now }
+    }
+
+    /// Heartbeat. `missedWake`: a beat arrived while the Mac was still marked asleep (wake notification lost):
+    /// nothing is counted as sleep.
+    static func beat(_ s: inout ActiveSession, now: Date, missedWake: Bool) {
+        if missedWake { s.lastSeen = now } else { absorbGap(&s, now: now) }
+    }
+
+    static func didWake(_ s: inout ActiveSession, sleptSince: Date, now: Date) {
+        let nap = now.timeIntervalSince(sleptSince)
+        if nap.isFinite, nap > 0 { s.slept += nap }
+        s.lastSeen = now
+    }
+
+    static func best(_ list: [Measurability]) -> Measurability {
+        if list.contains(.exact) { return .exact }
+        if list.contains(.estimated) { return .estimated }
+        return .none
+    }
+
     static func recover(_ s: ActiveSession, stillRunning: Bool, runningLaunch: Date?) -> Recovery {
         if stillRunning {
             // Same pid but another process start time: the pid was reused, the game is gone.
-            if let a = s.processLaunch, let b = runningLaunch, abs(a.timeIntervalSince(b)) > 2 {
+            if !sameProcess(s.processLaunch, runningLaunch) {
                 return finishedOrDiscard(s)
             }
             return .resume
