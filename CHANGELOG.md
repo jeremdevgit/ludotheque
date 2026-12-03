@@ -1,5 +1,15 @@
 # Historique des versions
 
+## Non publié
+
+- Pluriels corrects (« 1 jeu » au lieu de « 1 jeux ») en français, anglais, espagnol, allemand, italien et portugais, via des fichiers `.stringsdict` ; le chinois et le japonais n'ont pas de pluriel.
+- Maintenance : configuration Dependabot corrigée (l'écosystème `github-actions` échouait faute de dossier `.github/workflows`) ; passage à `swift-tools-version` 6.0 (mode de langage Swift 6, concurrence vérifiée strictement).
+
+### English
+
+- Correct plurals ("1 game" instead of "1 games") in French, English, Spanish, German, Italian and Portuguese through `.stringsdict` files; Chinese and Japanese have no plural forms.
+- Maintenance: fixed the Dependabot configuration (the `github-actions` ecosystem failed because there is no `.github/workflows` folder); moved to `swift-tools-version` 6.0 (Swift 6 language mode, strict concurrency checking).
+
 ## 1.2.2 — 2026-11-08 — Sécurité
 
 - Jaquettes, fonds et captures GOG acceptés uniquement depuis les hôtes HTTPS officiels ; les redirections vers un autre hôte sont bloquées et l'ancien cache est nettoyé à la lecture.

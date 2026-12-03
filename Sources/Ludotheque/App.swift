@@ -15,14 +15,17 @@ struct LudothequeApp: App {
         // `Ludotheque --dump`: scan and print a summary without UI (debug builds only).
         if CommandLine.arguments.contains("--dump") {
             let t0 = Date()
-            var d = Library.scanAll()
+            let scanned = Library.scanAll()
             print("SCAN", Date().timeIntervalSince(t0), "s")
             let sem = DispatchSemaphore(value: 0)
+            final class Result: @unchecked Sendable { var value: [String: Game] = [:] }   // written once before `sem` is signalled
+            let result = Result()
             Task.detached {
-                d = await GamesDB.shared.applyCached(d)
+                result.value = await GamesDB.shared.applyCached(scanned)
                 sem.signal()
             }
             sem.wait()
+            let d = result.value
             let games = d.values.filter { $0.hasTitle && !$0.isDLC }
             let groups = Dictionary(grouping: games, by: \.groupKey)
             print("GROUPS", groups.count, "MULTI", groups.values.filter { $0.count > 1 }.count,

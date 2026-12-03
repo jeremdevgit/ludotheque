@@ -10,7 +10,8 @@ final class UninstallModel: ObservableObject {
 
     func load(_ g: Game) async {
         var p = await Task.detached { Uninstaller.plan(for: g) }.value
-        p.items = await Task.detached { p.items.map { var i = $0; i.size = Uninstaller.size(i.url); return i } }.value
+        let found = p.items
+        p.items = await Task.detached { found.map { var i = $0; i.size = Uninstaller.size(i.url); return i } }.value
         plan = p
         applyMode()
     }

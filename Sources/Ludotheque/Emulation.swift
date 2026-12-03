@@ -223,7 +223,7 @@ enum Emulation {
     // MARK: Launch
 
     /// Starts a ROM; `onExit` gets the session length in seconds.
-    static func launch(_ target: String, onStart: @escaping (pid_t) -> Void) -> Bool {
+    @MainActor static func launch(_ target: String, onStart: @escaping @MainActor (pid_t) -> Void) -> Bool {
         let parts = target.dropFirst(4).split(separator: "|", maxSplits: 1).map(String.init)
         guard parts.count == 2, let emu = load().first(where: { $0.id == parts[0] }), emu.appExists else { return false }
         let rom = parts[1]
@@ -231,7 +231,7 @@ enum Emulation {
         let args = emu.arguments.trimmingCharacters(in: .whitespaces)
         if args == "{rom}" {
             NSWorkspace.shared.open([URL(fileURLWithPath: rom)], withApplicationAt: app, configuration: .init()) { running, _ in
-                if let pid = running?.processIdentifier { DispatchQueue.main.async { onStart(pid) } }
+                if let pid = running?.processIdentifier { Task { @MainActor in onStart(pid) } }
             }
             return true
         }
