@@ -28,6 +28,8 @@ struct Session: Codable, Identifiable {
     let title: String
     let start: Date
     let minutes: Int
+    /// Recovered after Ludothèque was closed: the real end was not seen, so the length is a lower bound.
+    var partial: Bool? = nil
 }
 
 @MainActor
@@ -37,8 +39,10 @@ final class SessionLog: ObservableObject {
 
     func reload() { sessions = Store<[Session]>.load("sessions.json", []) }
 
-    func add(key: String, title: String, minutes: Int) {
-        sessions.insert(Session(key: key, title: title, start: Date().addingTimeInterval(TimeInterval(-minutes * 60)), minutes: minutes), at: 0)
+    func add(key: String, title: String, minutes: Int, start: Date? = nil, partial: Bool = false) {
+        sessions.insert(Session(key: key, title: title, start: start ?? Date().addingTimeInterval(TimeInterval(-minutes * 60)), minutes: minutes,
+                                partial: partial ? true : nil), at: 0)
+        sessions.sort { $0.start > $1.start }
         if sessions.count > 3000 { sessions.removeLast(sessions.count - 3000) }
         Store<[Session]>.save("sessions.json", sessions)
     }
@@ -52,6 +56,16 @@ final class SessionLog: ObservableObject {
             let mins = sessions.filter { cal.isDate($0.start, inSameDayAs: day) }.map(\.minutes).reduce(0, +)
             return (day, mins)
         }
+    }
+
+    /// The most recent measured session of a game.
+    func last(key: String) -> Session? { sessions.first { $0.key == key } }
+
+    /// Start of the latest measured session of every game, in one pass.
+    func lastStarts() -> [String: Date] {
+        var out = [String: Date]()
+        for s in sessions where s.start > (out[s.key] ?? .distantPast) { out[s.key] = s.start }
+        return out
     }
 
     var thisWeekMinutes: Int { perDay(7).map(\.1).reduce(0, +) }

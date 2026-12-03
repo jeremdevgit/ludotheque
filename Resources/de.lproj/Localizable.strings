@@ -991,3 +991,12 @@
 "à vérifier" = "prüfen";
 "≈ %@ restantes" = "≈ %@ verbleibend";
 "🇫🇷 France" = "🇫🇷 Frankreich";
+"Temps mesuré" = "Gemessene Zeit";
+"Dernière session" = "Letzte Sitzung";
+"Non mesurable (jeu non installé, en streaming, ou lancé hors de Ludothèque)" = "Nicht messbar (Spiel nicht installiert, gestreamt oder außerhalb von Ludothèque gestartet)";
+"Compteur désactivé dans les Options" = "Zähler in den Optionen deaktiviert";
+"Aucune session mesurée" = "Noch keine Sitzung gemessen";
+"au moins %@ (Ludothèque était fermée à la fin)" = "mindestens %@ (Ludothèque war am Ende geschlossen)";
+"Mesure approximative : le jeu est repéré après son lancement par le lanceur." = "Ungefähre Messung: Das Spiel wird erkannt, nachdem der Launcher es gestartet hat.";
+"Ce jeu n'est plus mesurable : seules les anciennes sessions sont comptées." = "Dieses Spiel kann nicht mehr gemessen werden: Nur frühere Sitzungen werden gezählt.";
+"Ajout" = "Hinzugefügt am";

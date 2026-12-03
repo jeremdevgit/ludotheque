@@ -140,7 +140,7 @@ struct OptionsView: View {
                 Toggle("Masquer serveurs de test, éditeurs, bandes-son, démos et bêtas", isOn: $hideNonGames)
                     .onChange(of: hideNonGames) { _, _ in Task { await lib.refresh(sync: false) } }
                 Toggle("Afficher les jeux masqués", isOn: Bindable(lib).showHidden)
-                Picker("Tri par défaut", selection: $defaultSort) { ForEach(SortOrder.allCases) { Text($0.rawValue).tag($0.rawValue) } }
+                Picker("Tri par défaut", selection: $defaultSort) { ForEach(SortOrder.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0.rawValue) } }
                     .onChange(of: defaultSort) { _, v in lib.sort = SortOrder(rawValue: v) ?? .title }
             }
 

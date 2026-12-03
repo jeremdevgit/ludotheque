@@ -1014,3 +1014,12 @@
 "à vérifier" = "要確認";
 "≈ %@ restantes" = "≈ 残り %@";
 "🇫🇷 France" = "🇫🇷 フランス";
+"Temps mesuré" = "計測時間";
+"Dernière session" = "前回のセッション";
+"Non mesurable (jeu non installé, en streaming, ou lancé hors de Ludothèque)" = "計測できません（未インストール、ストリーミング、または Ludothèque の外から起動したゲーム）";
+"Compteur désactivé dans les Options" = "オプションでカウンターがオフになっています";
+"Aucune session mesurée" = "計測されたセッションはまだありません";
+"au moins %@ (Ludothèque était fermée à la fin)" = "少なくとも %@（終了時に Ludothèque は閉じていました）";
+"Mesure approximative : le jeu est repéré après son lancement par le lanceur." = "おおよその計測：ランチャーが起動した後にゲームを検出します。";
+"Ce jeu n'est plus mesurable : seules les anciennes sessions sont comptées." = "このゲームはもう計測できません。過去のセッションのみ集計されます。";
+"Ajout" = "追加日";

@@ -1014,3 +1014,12 @@
 "à vérifier" = "待确认";
 "≈ %@ restantes" = "≈ 剩余 %@";
 "🇫🇷 France" = "🇫🇷 法国";
+"Temps mesuré" = "已测量时间";
+"Dernière session" = "上次游戏";
+"Non mesurable (jeu non installé, en streaming, ou lancé hors de Ludothèque)" = "无法测量（游戏未安装、通过流媒体运行，或在 Ludothèque 之外启动）";
+"Compteur désactivé dans les Options" = "计时器已在选项中关闭";
+"Aucune session mesurée" = "尚未测量到任何游戏时段";
+"au moins %@ (Ludothèque était fermée à la fin)" = "至少 %@（结束时 Ludothèque 已关闭）";
+"Mesure approximative : le jeu est repéré après son lancement par le lanceur." = "近似测量：游戏在启动器启动后才被检测到。";
+"Ce jeu n'est plus mesurable : seules les anciennes sessions sont comptées." = "此游戏已无法再测量：仅计入过去的游戏时段。";
+"Ajout" = "添加日期";

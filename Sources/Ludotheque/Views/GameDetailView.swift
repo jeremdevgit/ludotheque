@@ -33,6 +33,7 @@ final class DetailsModel: ObservableObject {
 
 struct GameDetailView: View {
     @Environment(Library.self) var lib
+    @ObservedObject private var sessionLog = SessionLog.shared
     let group: GameGroup
     @StateObject private var model = DetailsModel()
 
@@ -209,7 +210,7 @@ struct GameDetailView: View {
             if group.playtimeByPlatform.count > 1 {
                 ForEach(group.playtimeByPlatform, id: \.0) { p, m in row("  · \(p.name)", format(m)) }
             }
-            if let t = e.trackedMinutes, t > 0 { row(String(localized: "Mesuré par Ludothèque"), format(t)) }
+            measuredRows(e)
             row(String(localized: "Dernière partie"), lib.lastPlayed(group)?.formatted(date: .long, time: .omitted) ?? String(localized: "Jamais"))
             if let n = e.launchCount { row(String(localized: "Lancements"), "\(n)") }
             if let a = e.added { row(String(localized: "Ajouté le"), a.formatted(date: .abbreviated, time: .omitted)) }
@@ -247,6 +248,32 @@ struct GameDetailView: View {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    /// "Temps mesuré" and "Dernière session": only what Ludothèque really timed, and a clear note when it cannot.
+    @ViewBuilder private func measuredRows(_ e: UserEntry) -> some View {
+        let how = lib.measurability(group)
+        let total = e.trackedMinutes ?? 0
+        let last = sessionLog.last(key: group.key)
+        if how == .none && total == 0 {
+            row(String(localized: "Temps mesuré"), lib.trackingEnabled
+                ? String(localized: "Non mesurable (jeu non installé, en streaming, ou lancé hors de Ludothèque)")
+                : String(localized: "Compteur désactivé dans les Options"))
+        } else {
+            row(String(localized: "Temps mesuré"), total > 0 ? format(total) : String(localized: "Aucune session mesurée"))
+            if let last {
+                let when = last.start.formatted(date: .abbreviated, time: .shortened)
+                let len = last.partial == true
+                    ? String(localized: "au moins \(format(last.minutes)) (Ludothèque était fermée à la fin)")
+                    : format(last.minutes)
+                row(String(localized: "Dernière session"), "\(when) · \(len)")
+            }
+            if how == .estimated {
+                row("", String(localized: "Mesure approximative : le jeu est repéré après son lancement par le lanceur."))
+            } else if how == .none {
+                row("", String(localized: "Ce jeu n'est plus mesurable : seules les anciennes sessions sont comptées."))
             }
         }
     }

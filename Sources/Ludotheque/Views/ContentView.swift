@@ -249,7 +249,7 @@ struct DisplayMenu: View {
                 Label("Liste", systemImage: "list.bullet").tag("list")
             }.pickerStyle(.inline)
             Picker("Trier par", selection: Bindable(lib).sort) {
-                ForEach(SortOrder.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(SortOrder.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
             }
             Picker("Sections", selection: $groupBy) {
                 ForEach(GroupBy.allCases) { Text($0.rawValue).tag($0.rawValue) }
