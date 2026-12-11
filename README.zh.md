@@ -52,7 +52,7 @@
 | 平台凭据 | macOS 钥匙串 |
 | 封面和标志 | `~/Library/Caches/Ludotheque/` |
 
-只会连接你绑定的平台和公开的元数据服务（GOG GamesDB、PCGamingWiki、Steam、GOG、libretro 缩略图、Google 图标服务）。GOG、Epic 和 PlayStation 登录使用官方客户端的公开客户端 ID，与 Heroic、Legendary 和 psn-api 相同。
+只会连接你绑定的平台和公开的元数据服务（GOG GamesDB、PCGamingWiki、Steam、GOG、libretro 缩略图、Google 图标服务）。GOG、Epic 和 PlayStation 登录使用官方客户端的公开客户端 ID，与 Heroic、Legendary 和 psn-api 相同。 自动更新（Sparkle）只会连接 `github.com`（可在“选项 › 通用 › 更新”中关闭）；每次更新在安装前都会通过 EdDSA 签名验证。
 
 **已知限制**：GOG、Epic、PlayStation、Nintendo 和 Humble 使用非官方 API，可能会变化；Apple 和 Google 没有购买记录 API；性能评估仅为估算。
 

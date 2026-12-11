@@ -8,6 +8,8 @@ struct LudothequeApp: App {
     @AppStorage("appearance") private var appearance = 0
     @AppStorage("menuBarExtra") private var menuBarExtra = true
     @AppStorage("accent") private var accent = Accent.blue.rawValue
+    /// Created at launch so Sparkle's scheduled checks start with the app.
+    private let updater = Updater.shared
     private var tint: Color { (Accent(rawValue: accent) ?? .blue).color }
 
     #if DEBUG
@@ -114,6 +116,7 @@ struct LudothequeApp: App {
             }
             CommandGroup(replacing: .appInfo) {
                 Button("À propos de Ludothèque") { showAbout() }
+                CheckForUpdatesCommand()
             }
             CommandGroup(replacing: .help) {
                 OpenWindowButton(title: String(localized: "Mes autres logiciels…"), id: "myapps", key: nil)

@@ -1,5 +1,17 @@
 # Historique des versions
 
+## Non publié — Mise à jour automatique
+
+- Mise à jour automatique (Sparkle 2) : vérification au lancement puis toutes les 24 h, menu « Ludothèque › Rechercher les mises à jour… », réglage « Rechercher les mises à jour automatiquement » et bouton « Rechercher maintenant » dans Options › Général. Chaque mise à jour est vérifiée par signature EdDSA avant installation ; seule connexion ajoutée : github.com. Aucune télémétrie (pas de profil système envoyé).
+- Le script `scripts/build-app.sh` produit aussi l'archive de mise à jour (`.zip`) et l'`appcast.xml` signé (clé lue sur le volume chiffré, arrêt clair s'il est absent).
+- **Dernière installation manuelle** : la première version contenant ce système doit être installée à la main ; les suivantes se mettront à jour seules.
+
+### English
+
+- Automatic updates (Sparkle 2): checks at launch then every 24 h, "Ludothèque › Check for Updates…" menu item, "Check for updates automatically" setting and "Check now" button in Options › General. Every update is verified by an EdDSA signature before installation; the only added connection is github.com. No telemetry (no system profile is sent).
+- `scripts/build-app.sh` now also produces the update archive (`.zip`) and a signed `appcast.xml` (key read from the encrypted volume, clear stop if it is missing).
+- **Last manual install**: the first version containing this system must be installed by hand; later ones will update themselves.
+
 ## 1.3.0 — 2026-12-03 — Temps de jeu
 
 - Pluriels corrects (« 1 jeu » au lieu de « 1 jeux ») en français, anglais, espagnol, allemand, italien et portugais, via des fichiers `.stringsdict` ; le chinois et le japonais n'ont pas de pluriel.

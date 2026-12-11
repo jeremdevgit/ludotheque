@@ -52,7 +52,7 @@ Playnite の考え方を受け継いだ Mac ネイティブのランチャー（
 | プラットフォームの認証情報 | macOS キーチェーン |
 | カバーとロゴ | `~/Library/Caches/Ludotheque/` |
 
-接続するのは、あなたが連携したプラットフォームと公開メタデータサービス（GOG GamesDB、PCGamingWiki、Steam、GOG、libretro のサムネイル、Google のアイコンサービス）だけです。GOG、Epic、PlayStation のサインインには、Heroic、Legendary、psn-api と同じく公式クライアントの公開クライアント ID を使います。
+接続するのは、あなたが連携したプラットフォームと公開メタデータサービス（GOG GamesDB、PCGamingWiki、Steam、GOG、libretro のサムネイル、Google のアイコンサービス）だけです。GOG、Epic、PlayStation のサインインには、Heroic、Legendary、psn-api と同じく公式クライアントの公開クライアント ID を使います。 自動アップデート（Sparkle）は `github.com` のみに接続します（「オプション › 一般 › アップデート」でオフにできます）。すべてのアップデートはインストール前に EdDSA 署名で検証されます。
 
 **既知の制限**：GOG、Epic、PlayStation、Nintendo、Humble は非公式 API を使うため変更される可能性があります。Apple と Google には購入履歴 API がありません。性能判定は推定値です。
 
