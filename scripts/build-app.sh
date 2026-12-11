@@ -6,7 +6,7 @@
 # credentials in the Keychain, caches in ~/Library/Caches/Ludotheque — all created at first launch.
 #
 # Optional environment variables:
-#   VERSION=1.3.0                         version number
+#   VERSION=1.4.0                         version number (required: no default)
 #   BUNDLE_ID=app.ludotheque.Ludotheque   bundle identifier
 #   SIGN_IDENTITY="Developer ID Application: Name (TEAMID)"   otherwise ad-hoc signature
 #   NOTARY_PROFILE=profile                notarytool keychain profile (requires SIGN_IDENTITY)
@@ -21,7 +21,7 @@
 set -e
 cd "${0:A:h}/.."
 
-VERSION=${VERSION:-1.3.0}
+VERSION=${VERSION:?"VERSION manquant (ex. VERSION=1.4.0) : à indiquer explicitement à chaque release"}
 BUNDLE_ID=${BUNDLE_ID:-app.ludotheque.Ludotheque}
 NAME="Ludothèque"
 DIST=dist
@@ -90,6 +90,19 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 
+# The private key must match the SUPublicEDKey embedded in the app, otherwise no installed copy could ever update.
+# Public key derived from the Ed25519 seed (PKCS#8 prefix + 32-byte seed), compared with Info.plist.
+KEYTMP="$(mktemp -d)"; trap 'rm -rf "$KEYTMP"' EXIT
+{ printf '\x30\x2e\x02\x01\x00\x30\x05\x06\x03\x2b\x65\x70\x04\x22\x04\x20'; tr -d '[:space:]' < "$SPARKLE_KEY_FILE" | base64 -d; } > "$KEYTMP/priv.der"
+[[ "$(stat -f %z "$KEYTMP/priv.der")" == 48 ]] || { echo "✗ Clé Sparkle invalide : base64 d'une graine Ed25519 de 32 octets attendu." >&2; exit 1; }
+openssl pkey -inform DER -in "$KEYTMP/priv.der" -pubout -outform DER -out "$KEYTMP/pub.der"
+DERIVED_PUB="$(tail -c 32 "$KEYTMP/pub.der" | base64)"
+EMBEDDED_PUB="$(plutil -extract SUPublicEDKey raw "$APP/Contents/Info.plist")"
+if [[ "$DERIVED_PUB" != "$EMBEDDED_PUB" ]]; then
+  echo "✗ La clé privée Sparkle ne correspond pas à SUPublicEDKey de l'app." >&2
+  echo "  dérivée : $DERIVED_PUB" >&2; echo "  Info.plist : $EMBEDDED_PUB" >&2; exit 1
+fi
+
 # Safety net: refuse to ship if the build machine's home path leaked into the binary.
 if strings -a "$APP/Contents/MacOS/Ludotheque" | grep -q "$HOME"; then
   echo "✗ Le binaire contient un chemin personnel ($HOME) — abandon." >&2; exit 1
@@ -147,13 +160,14 @@ echo "▶ Archive de mise à jour et appcast signé…"
 ZIP="$DIST/Ludotheque-$VERSION.zip"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 SIG="$("$SIGN_UPDATE" --ed-key-file "$SPARKLE_KEY_FILE" "$ZIP")"   # sparkle:edSignature="…" length="…"
-"$SIGN_UPDATE" --verify --ed-key-file "$SPARKLE_KEY_FILE" "$ZIP" "$("$SIGN_UPDATE" -p --ed-key-file "$SPARKLE_KEY_FILE" "$ZIP")" >/dev/null
 VERSION="$VERSION" REPO="$REPO" SIG="$SIG" ZIP_NAME="$(basename "$ZIP")" python3 -I - > "$DIST/appcast.xml" <<'PY'
 import os, re, html, pathlib
 v, repo = os.environ["VERSION"], os.environ["REPO"]
 log = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
 m = re.search(r"^## " + re.escape(v) + r"\b.*?\n(.*?)(?=^## |\Z)", log, re.S | re.M)
-notes = (m.group(1) if m else "").split("### English")[0].strip()[:4000]
+if not m:
+    raise SystemExit(f"✗ Section « ## {v} » introuvable dans CHANGELOG.md (notes de version vides interdites).")
+notes = m.group(1).split("### English")[0].strip()[:4000]
 body = html.escape(notes)   # plain text only: never HTML from a changelog
 sig = os.environ["SIG"]
 print(f"""<?xml version="1.0" encoding="utf-8"?>
@@ -171,6 +185,10 @@ print(f"""<?xml version="1.0" encoding="utf-8"?>
   </channel>
 </rss>""")
 PY
+# Independent check: the signature written in the appcast must verify against the public key embedded in the app.
+grep -o 'sparkle:edSignature="[^"]*"' "$DIST/appcast.xml" | cut -d'"' -f2 | base64 -d > "$KEYTMP/sig.bin"
+openssl pkeyutl -verify -rawin -pubin -keyform DER -inkey "$KEYTMP/pub.der" -in "$ZIP" -sigfile "$KEYTMP/sig.bin" >/dev/null \
+  || { echo "✗ La signature de l'appcast ne se vérifie pas avec la clé publique de l'app." >&2; exit 1; }
 (cd "$DIST" && shasum -a 256 "Ludotheque-$VERSION.dmg" "Ludotheque-$VERSION.pkg" "Ludotheque-$VERSION.zip" > SHA256SUMS.txt)
 
 echo "✓ $PWD/$APP ($(du -sh "$APP" | cut -f1))"
