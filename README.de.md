@@ -52,7 +52,7 @@ Lade das `.pkg` (empfohlen) oder `.dmg` aus der [neuesten Version](https://githu
 | Plattform-Zugangsdaten | macOS-Schlüsselbund |
 | Cover und Logos | `~/Library/Caches/Ludotheque/` |
 
-Kontaktiert werden nur die Plattformen, die du verbindest, und öffentliche Metadatendienste (GOG GamesDB, PCGamingWiki, Steam, GOG, libretro-Vorschaubilder, Googles Symboldienst). Die Anmeldungen bei GOG, Epic und PlayStation nutzen die öffentlichen Client-IDs der offiziellen Clients, wie Heroic, Legendary und psn-api.
+Kontaktiert werden nur die Plattformen, die du verbindest, und öffentliche Metadatendienste (GOG GamesDB, PCGamingWiki, Steam, GOG, libretro-Vorschaubilder, Googles Symboldienst). Die Anmeldungen bei GOG, Epic und PlayStation nutzen die öffentlichen Client-IDs der offiziellen Clients, wie Heroic, Legendary und psn-api. Automatische Updates (Sparkle) kontaktieren nur `github.com` (abschaltbar unter Optionen › Allgemein › Updates); jedes Update wird vor der Installation per EdDSA-Signatur geprüft.
 
 **Bekannte Grenzen**: GOG, Epic, PlayStation, Nintendo und Humble nutzen inoffizielle APIs, die sich ändern können; Apple und Google bieten keine Kauf-API; Leistungsurteile sind Schätzungen.
 

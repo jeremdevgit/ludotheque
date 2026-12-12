@@ -52,7 +52,7 @@ Téléchargez le `.pkg` (recommandé) ou le `.dmg` depuis la [dernière version]
 | Identifiants des plateformes | Trousseau macOS |
 | Jaquettes et logos | `~/Library/Caches/Ludotheque/` |
 
-Seules les plateformes que vous connectez et des services de métadonnées publics sont contactés (GOG GamesDB, PCGamingWiki, Steam, GOG, vignettes libretro, service d'icônes de Google). Les connexions GOG, Epic et PlayStation utilisent les identifiants publics des clients officiels, comme Heroic, Legendary et psn-api.
+Seules les plateformes que vous connectez et des services de métadonnées publics sont contactés (GOG GamesDB, PCGamingWiki, Steam, GOG, vignettes libretro, service d'icônes de Google). Les connexions GOG, Epic et PlayStation utilisent les identifiants publics des clients officiels, comme Heroic, Legendary et psn-api. Les mises à jour automatiques (Sparkle) interrogent uniquement `github.com` (désactivables dans Options › Général › Mises à jour) ; chaque mise à jour est vérifiée par signature EdDSA avant installation.
 
 **Limites connues** : GOG, Epic, PlayStation, Nintendo et Humble passent par des API non officielles qui peuvent changer ; Apple et Google n'ont pas d'API d'achats ; les verdicts de performance sont des estimations.
 

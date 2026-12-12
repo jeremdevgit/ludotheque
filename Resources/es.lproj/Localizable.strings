@@ -1013,3 +1013,8 @@
 "Mesure approximative : le jeu est repéré après son lancement par le lanceur." = "Medición aproximada: el juego se detecta después de que el lanzador lo inicie.";
 "Ce jeu n'est plus mesurable : seules les anciennes sessions sont comptées." = "Este juego ya no se puede medir: solo se cuentan las sesiones anteriores.";
 "Ajout" = "Fecha de adición";
+"Rechercher les mises à jour…" = "Buscar actualizaciones…";
+"Mises à jour" = "Actualizaciones";
+"Rechercher les mises à jour automatiquement" = "Buscar actualizaciones automáticamente";
+"Rechercher maintenant" = "Buscar ahora";
+"Seule connexion ajoutée : github.com. La mise à jour est vérifiée par signature avant installation." = "Única conexión añadida: github.com. La firma de la actualización se verifica antes de instalarla.";

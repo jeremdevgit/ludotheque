@@ -1023,3 +1023,8 @@
 "Mesure approximative : le jeu est repéré après son lancement par le lanceur." = "近似测量：游戏在启动器启动后才被检测到。";
 "Ce jeu n'est plus mesurable : seules les anciennes sessions sont comptées." = "此游戏已无法再测量：仅计入过去的游戏时段。";
 "Ajout" = "添加日期";
+"Rechercher les mises à jour…" = "检查更新…";
+"Mises à jour" = "更新";
+"Rechercher les mises à jour automatiquement" = "自动检查更新";
+"Rechercher maintenant" = "立即检查";
+"Seule connexion ajoutée : github.com. La mise à jour est vérifiée par signature avant installation." = "新增的唯一连接：github.com。安装前会验证更新的签名。";

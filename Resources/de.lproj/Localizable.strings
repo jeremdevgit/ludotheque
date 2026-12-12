@@ -1000,3 +1000,8 @@
 "Mesure approximative : le jeu est repéré après son lancement par le lanceur." = "Ungefähre Messung: Das Spiel wird erkannt, nachdem der Launcher es gestartet hat.";
 "Ce jeu n'est plus mesurable : seules les anciennes sessions sont comptées." = "Dieses Spiel kann nicht mehr gemessen werden: Nur frühere Sitzungen werden gezählt.";
 "Ajout" = "Hinzugefügt am";
+"Rechercher les mises à jour…" = "Nach Updates suchen …";
+"Mises à jour" = "Updates";
+"Rechercher les mises à jour automatiquement" = "Automatisch nach Updates suchen";
+"Rechercher maintenant" = "Jetzt suchen";
+"Seule connexion ajoutée : github.com. La mise à jour est vérifiée par signature avant installation." = "Einzige neue Verbindung: github.com. Die Signatur des Updates wird vor der Installation geprüft.";

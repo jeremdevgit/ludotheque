@@ -92,6 +92,8 @@ struct OptionsView: View {
                 Picker("Affichage par défaut", selection: $viewMode) { Text("Grille").tag("grid"); Text("Liste").tag("list") }
             }
 
+            UpdateSettingsSection()
+
             Section("Démarrage et actualisation") {
                 Picker("Vue à l'ouverture", selection: $startScope) {
                     Text("Accueil").tag("home"); Text("Tous les jeux").tag("all"); Text("Jouables").tag("playable")
