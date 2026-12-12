@@ -37,6 +37,31 @@ if [[ ! -r "$SPARKLE_KEY_FILE" ]]; then
   exit 1
 fi
 
+# OpenSSL 3/4 (Homebrew): the system LibreSSL cannot handle Ed25519 keys.
+OPENSSL=${OPENSSL:-/opt/homebrew/bin/openssl}
+"$OPENSSL" version 2>/dev/null | grep -Eq '^OpenSSL [34]' \
+  || { echo "✗ OpenSSL 3 ou 4 requis (LibreSSL refuse Ed25519) : brew install openssl, ou OPENSSL=/chemin/openssl." >&2; exit 1; }
+KEYTMP="$(mktemp -d)"; trap 'rm -rf "$KEYTMP"' EXIT INT TERM   # only public material is ever written here
+
+# The private key must match the SUPublicEDKey embedded in the app, otherwise no installed copy could ever update.
+# The seed never touches the disk: it flows through pipes (PKCS#8 prefix + 32-byte seed) into openssl.
+[[ "$(tr -d '[:space:]' < "$SPARKLE_KEY_FILE" | base64 -d | wc -c | tr -d ' ')" == 32 ]] \
+  || { echo "✗ Clé Sparkle invalide : base64 d'une graine Ed25519 de 32 octets attendu." >&2; exit 1; }
+{ printf '302e020100300506032b657004220420' | xxd -r -p; tr -d '[:space:]' < "$SPARKLE_KEY_FILE" | base64 -d; } \
+  | "$OPENSSL" pkey -inform DER -pubout -outform DER > "$KEYTMP/pub.der"
+DERIVED_PUB="$(tail -c 32 "$KEYTMP/pub.der" | base64)"
+if [[ "$DERIVED_PUB" != "$SPARKLE_PUBLIC_KEY" ]]; then
+  echo "✗ La clé privée Sparkle ne correspond pas à SUPublicEDKey ($SPARKLE_PUBLIC_KEY)." >&2
+  echo "  clé publique dérivée : $DERIVED_PUB" >&2; exit 1
+fi
+
+# VERSION must be newer than the last published release (override for tests: LAST_RELEASE=1.2.0).
+LAST_RELEASE=${LAST_RELEASE:-$(gh release view --repo "$REPO" --json tagName -q .tagName 2>/dev/null | sed 's/^v//')}
+if [[ -n "$LAST_RELEASE" ]]; then
+  [[ "$VERSION" != "$LAST_RELEASE" && "$(printf '%s\n%s\n' "$LAST_RELEASE" "$VERSION" | sort -V | tail -1)" == "$VERSION" ]] \
+    || { echo "✗ VERSION $VERSION n'est pas supérieure à la dernière release publiée ($LAST_RELEASE)." >&2; exit 1; }
+fi
+
 echo "▶ Compilation universelle (arm64 + x86_64)…"
 # -file-prefix-map keeps the build machine's paths out of the binary.
 swift build -c release --arch arm64 --arch x86_64 -Xswiftc -file-prefix-map -Xswiftc "$PWD=."
@@ -89,19 +114,6 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>NSHumanReadableCopyright</key><string>© 2026 jeremdevgit — GPL-3.0-or-later</string>
 </dict></plist>
 PLIST
-
-# The private key must match the SUPublicEDKey embedded in the app, otherwise no installed copy could ever update.
-# Public key derived from the Ed25519 seed (PKCS#8 prefix + 32-byte seed), compared with Info.plist.
-KEYTMP="$(mktemp -d)"; trap 'rm -rf "$KEYTMP"' EXIT
-{ printf '\x30\x2e\x02\x01\x00\x30\x05\x06\x03\x2b\x65\x70\x04\x22\x04\x20'; tr -d '[:space:]' < "$SPARKLE_KEY_FILE" | base64 -d; } > "$KEYTMP/priv.der"
-[[ "$(stat -f %z "$KEYTMP/priv.der")" == 48 ]] || { echo "✗ Clé Sparkle invalide : base64 d'une graine Ed25519 de 32 octets attendu." >&2; exit 1; }
-openssl pkey -inform DER -in "$KEYTMP/priv.der" -pubout -outform DER -out "$KEYTMP/pub.der"
-DERIVED_PUB="$(tail -c 32 "$KEYTMP/pub.der" | base64)"
-EMBEDDED_PUB="$(plutil -extract SUPublicEDKey raw "$APP/Contents/Info.plist")"
-if [[ "$DERIVED_PUB" != "$EMBEDDED_PUB" ]]; then
-  echo "✗ La clé privée Sparkle ne correspond pas à SUPublicEDKey de l'app." >&2
-  echo "  dérivée : $DERIVED_PUB" >&2; echo "  Info.plist : $EMBEDDED_PUB" >&2; exit 1
-fi
 
 # Safety net: refuse to ship if the build machine's home path leaked into the binary.
 if strings -a "$APP/Contents/MacOS/Ludotheque" | grep -q "$HOME"; then
@@ -187,7 +199,7 @@ print(f"""<?xml version="1.0" encoding="utf-8"?>
 PY
 # Independent check: the signature written in the appcast must verify against the public key embedded in the app.
 grep -o 'sparkle:edSignature="[^"]*"' "$DIST/appcast.xml" | cut -d'"' -f2 | base64 -d > "$KEYTMP/sig.bin"
-openssl pkeyutl -verify -rawin -pubin -keyform DER -inkey "$KEYTMP/pub.der" -in "$ZIP" -sigfile "$KEYTMP/sig.bin" >/dev/null \
+"$OPENSSL" pkeyutl -verify -rawin -pubin -keyform DER -inkey "$KEYTMP/pub.der" -in "$ZIP" -sigfile "$KEYTMP/sig.bin" >/dev/null \
   || { echo "✗ La signature de l'appcast ne se vérifie pas avec la clé publique de l'app." >&2; exit 1; }
 (cd "$DIST" && shasum -a 256 "Ludotheque-$VERSION.dmg" "Ludotheque-$VERSION.pkg" "Ludotheque-$VERSION.zip" > SHA256SUMS.txt)
 
