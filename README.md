@@ -52,7 +52,7 @@ Download the `.pkg` (recommended) or `.dmg` from the [latest release](https://gi
 | Platform credentials | macOS Keychain |
 | Covers and logos | `~/Library/Caches/Ludotheque/` |
 
-Only the platforms you connect and public metadata services are contacted (GOG GamesDB, PCGamingWiki, Steam, GOG, libretro thumbnails, Google's icon service). GOG, Epic and PlayStation sign-ins use the public client IDs of the official clients, as Heroic, Legendary and psn-api do.
+Only the platforms you connect and public metadata services are contacted (GOG GamesDB, PCGamingWiki, Steam, GOG, libretro thumbnails, Google's icon service). GOG, Epic and PlayStation sign-ins use the public client IDs of the official clients, as Heroic, Legendary and psn-api do. Automatic updates (Sparkle) only contact `github.com` (can be turned off in Options › General › Updates); every update is verified by an EdDSA signature before installation.
 
 **Known limits**: GOG, Epic, PlayStation, Nintendo and Humble use unofficial APIs that may change; Apple and Google have no purchases API; performance verdicts are estimates.
 
