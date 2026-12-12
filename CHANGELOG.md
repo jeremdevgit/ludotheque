@@ -1,6 +1,6 @@
 # Historique des versions
 
-## Non publié — Mise à jour automatique
+## 1.4.0 — 2026-12-12 — Mise à jour automatique
 
 - Mise à jour automatique (Sparkle 2) : vérification au lancement puis toutes les 24 h, menu « Ludothèque › Rechercher les mises à jour… », réglage « Rechercher les mises à jour automatiquement » et bouton « Rechercher maintenant » dans Options › Général. Chaque mise à jour est vérifiée par signature EdDSA avant installation ; seule connexion ajoutée : github.com. Aucune télémétrie (pas de profil système envoyé).
 - Le script `scripts/build-app.sh` produit aussi l'archive de mise à jour (`.zip`) et l'`appcast.xml` signé (clé lue sur le volume chiffré, arrêt clair s'il est absent).
